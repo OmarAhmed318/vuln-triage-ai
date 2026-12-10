@@ -14,3 +14,10 @@ export_bundle/
 
 # OS junk
 .DS_Store
+
+# Secrets
+.env
+.streamlit/secrets.toml
+
+# Jupyter
+.ipynb_checkpoints/

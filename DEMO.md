@@ -8,7 +8,7 @@ Use this as your script for a live demo or to sanity-check that everything is wi
 
 1. **Kaggle notebook is running**, and you've executed all cells through the FastAPI + ngrok startup cell.
 2. **Copy the current ngrok URL** printed by that cell (it looks like `https://xxxxx.ngrok-free.dev`) — this changes every time the notebook session restarts, so always grab a fresh one before demoing.
-3. In the app sidebar, **paste that URL** into the "Kaggle API URL" field and click **Test Connection**. You should see a green "Connected" confirmation before doing anything else. If it fails, the most common cause is a stale URL — go back to Kaggle and confirm the server cell is still running.
+3. In the app sidebar, **paste that URL** into the "Kaggle API URL" field, enter your `VULN_API_KEY`, and click **Test Connection**. You should see a green "Connected" confirmation before doing anything else. If it fails, the most common cause is a stale URL — go back to Kaggle and confirm the server cell is still running.
 
 ---
 
@@ -81,5 +81,6 @@ A naive CVSS-only sort would rank CVE-1999-0319 first. **This is the exact scena
 |---|---|---|
 | "Unreachable" on Test Connection | Kaggle session ended, or URL is stale | Go to Kaggle, confirm the server cell output is still live, copy the current URL again |
 | Request hangs for a long time (>60s) | Normal — cold-start generation can take 15-30s per request; if it's much longer, the Kaggle GPU may be under load | Wait, or check Kaggle notebook for errors in the server logs |
+| `401 Client Error: Unauthorized` | API key in the sidebar doesn't match the `VULN_API_KEY` Kaggle secret | Re-enter the key exactly as saved in Kaggle Secrets |
 | "Model output didn't match the expected schema" | Rare, but can happen — the raw output expander shows exactly what the model returned so you can inspect why parsing failed | This is actually good to show live if it happens — it demonstrates the schema validation working as a safety net, not silently returning bad data |
-| CVE picker dropdown missing | `cves_with_epss.csv` isn't in the same folder as `app.py` | Copy it from your downloaded Kaggle export bundle into the `vuln-assistant` folder |
+| CVE picker dropdown missing | `cves_with_epss.csv` isn't in the same folder as `app.py` | Make sure you run `streamlit run app.py` from the repo root, where the CSV lives |

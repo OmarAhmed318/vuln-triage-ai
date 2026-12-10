@@ -75,13 +75,15 @@ A separate, real bug was also found and fixed during testing: the model occasion
 ## Project structure
 
 ```
-vuln-assistant/
-├── requirements.txt       # streamlit, requests, pydantic, pandas
-├── kaggle_client.py        # HTTP client wrapping the Kaggle/ngrok API
-└── app.py                  # Streamlit UI (assess + prioritize tabs)
-
-kaggle_notebook.ipynb        # data pipeline, RAG, quantization,
-                              # fine-tuning, evaluation, FastAPI + ngrok server
+vuln-triage-ai/
+├── app.py                          # Streamlit UI (assess + prioritize tabs)
+├── kaggle_client.py                # HTTP client for the Kaggle/ngrok API
+├── cves_with_epss.csv              # 315 NVD CVEs enriched with EPSS
+├── requirements.txt                # streamlit, requests, pydantic, pandas
+├── DEMO.md                         # tested demo script
+└── notebooks/
+    └── vuln_triage_kaggle.ipynb    # data pipeline, RAG, quantization,
+                                    # fine-tuning, evaluation, FastAPI + ngrok server
 ```
 
 ---
@@ -89,16 +91,19 @@ kaggle_notebook.ipynb        # data pipeline, RAG, quantization,
 ## Running it
 
 **1. Kaggle (GPU side):**
-- Run the notebook top to bottom (data fetch → RAG → model load → fine-tune → FastAPI + ngrok cells).
-- Copy the printed ngrok URL — it changes every time the notebook session restarts.
+- Import `notebooks/vuln_triage_kaggle.ipynb`, enable a GPU T4 and Internet.
+- Under **Add-ons > Secrets**, add and attach `NGROK_AUTH_TOKEN` (your ngrok token) and `VULN_API_KEY` (any long random string).
+- Run the notebook top to bottom (data fetch → RAG → model load → fine-tune → FastAPI + ngrok cells). To skip training, set `USE_SAVED_ADAPTER = True` and attach a previously saved adapter as a dataset.
+- Copy the printed ngrok URL.
 
 **2. Local / VS Code:**
 ```bash
-cd vuln-assistant
+git clone https://github.com/OmarAhmed318/vuln-triage-ai.git
+cd vuln-triage-ai
 pip install -r requirements.txt
 streamlit run app.py
 ```
-- Paste the current ngrok URL into the sidebar and click **Test Connection**.
+- Paste the ngrok URL and your `VULN_API_KEY` into the sidebar (or set `VULN_API_URL` / `VULN_API_KEY` as environment variables) and click **Test Connection**.
 - Use the **Assess** tab for a single CVE/query, or the **Prioritize** tab with a list of CVE IDs.
 
 **Note:** the Kaggle notebook must stay running for the app to work — the ngrok tunnel dies when the session ends.
@@ -107,11 +112,13 @@ streamlit run app.py
 
 ## API endpoints (FastAPI, served from Kaggle)
 
-| Endpoint | Method | Purpose |
-|---|---|---|
-| `/health` | GET | Confirms the server is reachable |
-| `/assess` | POST | `{"query": "..."}` → structured `VulnAssessment` JSON |
-| `/rank` | POST | `{"cve_ids": [...]}` → structured `PriorityRanking` JSON |
+| Endpoint | Method | Auth | Purpose |
+|---|---|---|---|
+| `/health` | GET | none | Confirms the server is reachable |
+| `/assess` | POST | Bearer key | `{"query": "..."}` → structured `VulnAssessment` JSON |
+| `/rank` | POST | Bearer key | `{"cve_ids": [...]}` → structured `PriorityRanking` JSON |
+
+**Security:** the model-serving endpoints require `Authorization: Bearer <VULN_API_KEY>`, checked in constant time (`secrets.compare_digest`), so a leaked ngrok URL alone can't be used to run the model. The ngrok token and API key live in Kaggle Secrets and are never committed.
 
 ---
 
@@ -121,3 +128,9 @@ streamlit run app.py
 - Evaluate on a larger, fully independent holdout set of CVEs.
 - Add dependency-scan file upload (`pip-audit` / `npm audit` JSON) as a direct input format, rather than manual CVE ID entry.
 - Host the model on a persistent endpoint instead of a Kaggle-session-dependent ngrok tunnel.
+
+---
+
+## License
+
+[MIT](LICENSE)

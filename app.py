@@ -1,3 +1,5 @@
+import os
+
 import streamlit as st
 import pandas as pd
 from kaggle_client import KaggleClient
@@ -134,11 +136,22 @@ with st.sidebar:
     st.markdown('<p class="section-label">Connection</p>', unsafe_allow_html=True)
     kaggle_url = st.text_input(
         "Kaggle API URL (ngrok)",
-        value="https://your-subdomain.ngrok-free.dev",
-        help="Paste your current ngrok URL from the Kaggle notebook — it changes every session.",
+        value=os.environ.get("VULN_API_URL", ""),
+        placeholder="https://your-subdomain.ngrok-free.dev",
+        help="Paste the ngrok URL printed by the Kaggle notebook.",
         label_visibility="collapsed",
     )
-    client = KaggleClient(kaggle_url)
+    api_key = st.text_input(
+        "API key",
+        value=os.environ.get("VULN_API_KEY", ""),
+        type="password",
+        placeholder="API key (VULN_API_KEY secret)",
+        label_visibility="collapsed",
+    )
+    if not kaggle_url or not api_key:
+        st.info("Enter the API URL and key to connect.")
+        st.stop()
+    client = KaggleClient(kaggle_url, api_key)
 
     if st.button("Test connection", use_container_width=True):
         with st.spinner("Checking..."):
