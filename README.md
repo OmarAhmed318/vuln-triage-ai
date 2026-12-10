@@ -2,6 +2,8 @@
 
 An AI assistant that ingests CVE data and dependency-scan-style queries, then helps security teams **understand, prioritize, and remediate** vulnerabilities — combining CVSS severity with real-world exploitation likelihood (EPSS) instead of relying on severity scores alone.
 
+![vuln-triage Streamlit dashboard](docs/app.png)
+
 Built as a final project covering: Transformers, RAG, LangChain, Chains, Output Parsers, Quantization, Fine-Tuning, Ngrok, and Streamlit — plus **EPSS integration** as the required "beyond the labs" addition.
 
 ---
